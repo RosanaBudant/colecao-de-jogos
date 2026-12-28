@@ -32,7 +32,20 @@ function mostrarJogos(itens) {
 
   for (const jogo of itens) {
     const li = document.createElement('li');
-    li.textContent = `${jogo.titulo} - ${jogo.plataforma}`;
+    li.classList.add('jogo');
+
+    const spanTitulo = document.createElement('span');
+    spanTitulo.classList.add('titulo');
+    spanTitulo.textContent = jogo.titulo;
+
+    const spanPlataforma = document.createElement('span');
+    spanPlataforma.classList.add('plataforma');
+    spanPlataforma.textContent = jogo.plataforma;
+    spanPlataforma.dataset.plataforma = jogo.plataforma;
+
+    li.appendChild(spanTitulo);
+    li.appendChild(spanPlataforma);
+
     lista.appendChild(li);
   }
 }

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coleção de Jogos</title>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <header>
@@ -12,21 +12,23 @@
   </header>
 
   <main>
-    <input type="search" id="busca" placeholder="Buscar jogo…" autocomplete="off">
-    <select id="filtro-plataforma">
-      <option value="">Todas as plataformas</option>
-    </select>
-        <select id="filtro-tipo">
-      <option value="">Todas as categorias</option>
-      <option value="jogo">Jogos</option>
-      <option value="filme">Filmes</option>
-      <option value="acessorio">Acessórios</option>
-      <option value="extra">Extras</option>
-    </select>
+    <div class="filtros">
+      <input type="search" id="busca" placeholder="Buscar jogo…" autocomplete="off">
+      <select id="filtro-plataforma">
+        <option value="">Todas as plataformas</option>
+      </select>
+      <select id="filtro-tipo">
+        <option value="">Todas as categorias</option>
+        <option value="jogo">Jogos</option>
+        <option value="filme">Filmes</option>
+        <option value="acessorio">Acessórios</option>
+        <option value="extra">Extras</option>
+      </select>
+    </div>
     <p id="status">Carregando…</p>
     <ul id="lista-jogos"></ul>
   </main>
 
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
 </body>
 </html>

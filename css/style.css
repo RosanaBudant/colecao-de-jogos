@@ -1,4 +1,4 @@
-/* Estilos base — vamos evoluir junto com o app */
+/* ===== Base ===== */
 
 * {
   box-sizing: border-box;
@@ -29,6 +29,105 @@ main {
   padding: 1rem;
 }
 
-.aviso {
+/* ===== Busca e filtros ===== */
+
+/* Fica grudado no topo ao rolar a lista */
+.filtros {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  background: #f5f5f7;
+}
+
+/* Campos grandes, fáceis de tocar no celular */
+.filtros input,
+.filtros select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  border: 1px solid #c7c7cc;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.filtros input:focus,
+.filtros select:focus {
+  outline: 2px solid #0071e3;
+  border-color: transparent;
+}
+
+/* Telas largas: os dois menus lado a lado */
+@media (min-width: 30rem) {
+  .filtros {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .filtros input {
+    flex-basis: 100%;
+  }
+  .filtros select {
+    flex: 1;
+  }
+}
+
+#status {
+  margin: 0.5rem 0 1rem;
+  font-size: 0.875rem;
   color: #6e6e73;
 }
+
+/* ===== Lista em cartões ===== */
+
+#lista-jogos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.jogo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.titulo {
+  flex: 1;
+}
+
+/* ===== Etiqueta da plataforma ===== */
+
+.plataforma {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 999px;
+  color: #fff;
+  background: #6e6e73; /* cor padrão */
+}
+
+/* Uma cor para cada plataforma */
+.plataforma[data-plataforma="PS4"] { background: #0050d9; }
+.plataforma[data-plataforma="PS3"] { background: #1d1d1f; }
+.plataforma[data-plataforma="PS2"] { background: #2b3a8c; }
+.plataforma[data-plataforma="PSP"] { background: #5c5c66; }
+.plataforma[data-plataforma="Wii"] { background: #00a2d9; }
+.plataforma[data-plataforma="DS"]  { background: #8a8a94; }
+.plataforma[data-plataforma="3DS"] { background: #d4202a; }
+.plataforma[data-plataforma="N64"] { background: #1a8f3c; }
+.plataforma[data-plataforma="GBA"] { background: #5a3d9a; }
+.plataforma[data-plataforma="GBC"] { background: #c4387a; }
+.plataforma[data-plataforma="GB"]  { background: #6b7d2a; }
