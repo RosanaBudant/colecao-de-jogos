@@ -45,9 +45,9 @@ function normalizar(texto) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-// Devolve os itens que batem com o texto (título ou título alternativo)
-// e com a plataforma escolhida ('' = todas).
-function buscar(texto, plataforma) {
+// Devolve os itens que batem com o texto (título ou título alternativo),
+// com a plataforma e com a categoria escolhidas ('' = todas).
+function buscar(texto, plataforma, tipo) {
   const termo = normalizar(texto);
 
   return todosOsItens.filter(jogo =>
@@ -55,7 +55,8 @@ function buscar(texto, plataforma) {
       normalizar(jogo.titulo).includes(termo) ||
       normalizar(jogo.tituloAlternativo || '').includes(termo)
     ) &&
-    (plataforma === '' || jogo.plataforma === plataforma)
+    (plataforma === '' || jogo.plataforma === plataforma) &&
+    (tipo === '' || jogo.tipo === tipo)
   );
 }
 
@@ -63,9 +64,14 @@ function buscar(texto, plataforma) {
 function atualizarLista() {
   const campoBusca = document.getElementById('busca');
   const filtroPlataforma = document.getElementById('filtro-plataforma');
+  const filtroTipo = document.getElementById('filtro-tipo');
   const status = document.getElementById('status');
 
-  const resultados = buscar(campoBusca.value, filtroPlataforma.value);
+  const resultados = buscar(
+    campoBusca.value,
+    filtroPlataforma.value,
+    filtroTipo.value
+  );
 
   mostrarJogos(resultados);
 
@@ -98,9 +104,12 @@ async function iniciar() {
 
     const campoBusca = document.getElementById('busca');
     const filtroPlataforma = document.getElementById('filtro-plataforma');
+    const filtroTipo = document.getElementById('filtro-tipo');
 
     campoBusca.addEventListener('input', atualizarLista);
     filtroPlataforma.addEventListener('change', atualizarLista);
+    filtroTipo.addEventListener('change', atualizarLista);
+  
   } catch (erro) {
     console.error(erro.message);
     status.textContent = `Erro: ${erro.message}`;
