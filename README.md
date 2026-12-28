@@ -1,12 +1,12 @@
 # 🎮 Coleção de Jogos
 
-PWA para catalogar e pesquisar minha coleção de jogos físicos (PS4, PS3, PS2, PSP, 3DS, DS, N64, GBA, GBC e Game Boy), pensado para consulta rápida no celular, inclusive offline. O projeto também é um exercício de desenvolvimento web com foco em segurança.
+PWA para catalogar e pesquisar minha coleção de jogos físicos (PS4, PS3, PS2, PSP, Wii, 3DS, DS, N64, GBA, GBC e Game Boy), pensado para consulta rápida no celular, inclusive offline. O projeto também é um exercício de desenvolvimento web com foco em segurança.
 
 > 🚧 **Em construção.** O app está sendo desenvolvido em etapas (veja o roteiro abaixo).
 
 ## O problema
 
-Com mais de 200 jogos em 10 plataformas, é difícil lembrar o que já tenho na hora de comprar um jogo novo numa loja ou feira. A ideia é abrir o app, digitar algumas letras e saber na hora se o jogo já está na coleção.
+Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na hora de comprar um jogo novo numa loja ou feira. A ideia é abrir o app, digitar algumas letras e saber na hora se o jogo já está na coleção.
 
 ## Roteiro
 
@@ -62,7 +62,7 @@ Cada item da coleção em `data/jogos.json` tem este formato:
 |---|---|
 | `titulo` | Nome do jogo como aparece na capa |
 | `tituloAlternativo` | Nome em português ou no idioma original, para facilitar a busca |
-| `plataforma` | `PS4`, `PS3`, `PS2`, `PSP`, `3DS`, `DS`, `N64`, `GBA`, `GBC` ou `GB` |
+| `plataforma` | `PS4`, `PS3`, `PS2`, `PSP`, `Wii`, `3DS`, `DS`, `N64`, `GBA`, `GBC` ou `GB` |
 | `tipo` | `jogo`, `filme`, `acessorio` ou `extra` |
 | `edicao` | Edição especial (ex.: Limited Edition, Director's Cut) |
 | `temCaixa` | `false` quando é só o disco ou cartucho |
