@@ -45,14 +45,45 @@ function normalizar(texto) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
-// Devolve os itens cujo título (ou título alternativo) contém o texto digitado.
-function buscar(texto) {
+// Devolve os itens que batem com o texto (título ou título alternativo)
+// e com a plataforma escolhida ('' = todas).
+function buscar(texto, plataforma) {
   const termo = normalizar(texto);
 
   return todosOsItens.filter(jogo =>
-  normalizar(jogo.titulo).includes(termo) ||
-  normalizar(jogo.tituloAlternativo || '').includes(termo)
-);
+    (
+      normalizar(jogo.titulo).includes(termo) ||
+      normalizar(jogo.tituloAlternativo || '').includes(termo)
+    ) &&
+    (plataforma === '' || jogo.plataforma === plataforma)
+  );
+}
+
+// Lê a busca e o filtro, mostra o resultado e atualiza o status.
+function atualizarLista() {
+  const campoBusca = document.getElementById('busca');
+  const filtroPlataforma = document.getElementById('filtro-plataforma');
+  const status = document.getElementById('status');
+
+  const resultados = buscar(campoBusca.value, filtroPlataforma.value);
+
+  mostrarJogos(resultados);
+
+  status.textContent = `${resultados.length} de ${todosOsItens.length} itens`;
+}
+
+// Preenche o menu com as plataformas da coleção, sem repetir.
+function preencherPlataformas(itens) {
+  const select = document.getElementById('filtro-plataforma');
+
+  const plataformas = new Set(itens.map(jogo => jogo.plataforma));
+
+  for (const plataforma of plataformas) {
+    const opcao = document.createElement('option');
+    opcao.value = plataforma;
+    opcao.textContent = plataforma;
+    select.appendChild(opcao);
+  }
 }
 
 // Ponto de entrada do app.
@@ -61,15 +92,15 @@ async function iniciar() {
   try {
     const dados = await carregarJogos();
     todosOsItens = dados.itens;
+    preencherPlataformas(todosOsItens);
     mostrarJogos(todosOsItens);
     status.textContent = `${todosOsItens.length} itens na coleção.`;
 
     const campoBusca = document.getElementById('busca');
-    campoBusca.addEventListener('input', function () {
-      const resultados = buscar(campoBusca.value);
-      mostrarJogos(resultados);
-      status.textContent = `${resultados.length} de ${todosOsItens.length} itens`;
-    });
+    const filtroPlataforma = document.getElementById('filtro-plataforma');
+
+    campoBusca.addEventListener('input', atualizarLista);
+    filtroPlataforma.addEventListener('change', atualizarLista);
   } catch (erro) {
     console.error(erro.message);
     status.textContent = `Erro: ${erro.message}`;
