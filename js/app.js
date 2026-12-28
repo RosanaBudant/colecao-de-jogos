@@ -9,6 +9,8 @@
 
 'use strict';
 
+let todosOsItens = [];
+
 // Busca a coleção no arquivo JSON.
 // Lança um erro se o arquivo não puder ser carregado.
 async function carregarJogos() {
@@ -26,6 +28,7 @@ async function carregarJogos() {
 // Usa textContent (e não innerHTML) para evitar XSS.
 function mostrarJogos(itens) {
   const lista = document.getElementById('lista-jogos');
+  lista.replaceChildren();
 
   for (const jogo of itens) {
     const li = document.createElement('li');
@@ -34,13 +37,39 @@ function mostrarJogos(itens) {
   }
 }
 
+// Deixa o texto minúsculo e sem acentos, para comparar na busca.
+function normalizar(texto) {
+  return texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+// Devolve os itens cujo título (ou título alternativo) contém o texto digitado.
+function buscar(texto) {
+  const termo = normalizar(texto);
+
+  return todosOsItens.filter(jogo =>
+  normalizar(jogo.titulo).includes(termo) ||
+  normalizar(jogo.tituloAlternativo || '').includes(termo)
+);
+}
+
 // Ponto de entrada do app.
 async function iniciar() {
   const status = document.getElementById('status');
   try {
     const dados = await carregarJogos();
-    mostrarJogos(dados.itens);
-    status.textContent = `${dados.itens.length} itens encontrados.`;
+    todosOsItens = dados.itens;
+    mostrarJogos(todosOsItens);
+    status.textContent = `${todosOsItens.length} itens na coleção.`;
+
+    const campoBusca = document.getElementById('busca');
+    campoBusca.addEventListener('input', function () {
+      const resultados = buscar(campoBusca.value);
+      mostrarJogos(resultados);
+      status.textContent = `${resultados.length} de ${todosOsItens.length} itens`;
+    });
   } catch (erro) {
     console.error(erro.message);
     status.textContent = `Erro: ${erro.message}`;
