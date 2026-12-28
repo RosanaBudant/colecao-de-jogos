@@ -2,7 +2,9 @@
 
 PWA para catalogar e pesquisar minha coleção de jogos físicos (PS4, PS3, PS2, PSP, Wii, 3DS, DS, N64, GBA, GBC e Game Boy), pensado para consulta rápida no celular, inclusive offline. O projeto também é um exercício de desenvolvimento web com foco em segurança.
 
-> 🚧 **Em construção.** O app está sendo desenvolvido em etapas (veja o roteiro abaixo).
+🔗 **Acesse:** https://rosanabudant.github.io/colecao-de-jogos/
+
+> 🚧 Em desenvolvimento. Já funciona: lista da coleção, busca instantânea e filtro por plataforma.
 
 ## O problema
 
@@ -12,8 +14,8 @@ Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na 
 
 - [x] 1. Estrutura do projeto e repositório
 - [x] 2. Dados da coleção em JSON (`data/jogos.json`)
-- [ ] 3. Lista de jogos e busca instantânea
-- [ ] 4. Filtros por plataforma e categoria
+- [x] 3. Lista de jogos e busca instantânea (sem diferenciar maiúsculas e acentos, também por título em português)
+- [ ] 4. Filtros por plataforma e categoria *(plataforma ✅, categoria em andamento)*
 - [ ] 5. Cadastro e edição de jogos (IndexedDB)
 - [ ] 6. PWA: funcionamento offline e instalação no celular
 - [ ] 7. Segurança e publicação
@@ -73,7 +75,12 @@ Cada item da coleção em `data/jogos.json` tem este formato:
 
 ## Segurança
 
-Decisões de segurança do projeto serão documentadas aqui ao longo do desenvolvimento.
+Decisões tomadas até agora:
+
+- **Prevenção de XSS:** todo conteúdo é inserido na página com `textContent`, nunca com `innerHTML`. Assim, um título com código malicioso é exibido como texto puro, sem ser executado.
+- **Sem backend:** o app é um site estático. Não há servidor, banco de dados nem credenciais expostas para serem atacadas.
+- **HTTPS:** a hospedagem no GitHub Pages força HTTPS, protegendo os dados em trânsito.
+- **Tratamento de erros:** falhas ao carregar os dados são capturadas e exibidas de forma controlada, sem quebrar a página.
 
 ## Licença
 
