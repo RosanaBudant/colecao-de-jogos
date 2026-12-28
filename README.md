@@ -4,7 +4,7 @@ PWA para catalogar e pesquisar minha coleção de jogos físicos (PS4, PS3, PS2,
 
 🔗 **Acesse:** https://rosanabudant.github.io/colecao-de-jogos/
 
-> 🚧 Em desenvolvimento. Já funciona: lista da coleção, busca instantânea e filtro por plataforma.
+> 🚧 Em desenvolvimento. Já funciona: lista da coleção, busca instantânea, filtros por plataforma e categoria, e visual adaptado para celular.
 
 ## O problema
 
@@ -15,7 +15,7 @@ Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na 
 - [x] 1. Estrutura do projeto e repositório
 - [x] 2. Dados da coleção em JSON (`data/jogos.json`)
 - [x] 3. Lista de jogos e busca instantânea (sem diferenciar maiúsculas e acentos, também por título em português)
-- [ ] 4. Filtros por plataforma e categoria *(plataforma ✅, categoria em andamento)*
+- [x] 4. Filtros por plataforma e categoria *(plataforma ✅, categoria em andamento)*
 - [ ] 5. Cadastro e edição de jogos (IndexedDB)
 - [ ] 6. PWA: funcionamento offline e instalação no celular
 - [ ] 7. Segurança e publicação
