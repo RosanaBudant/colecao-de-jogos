@@ -11,6 +11,64 @@
 
 let todosOsItens = [];
 
+const NOME_BANCO = 'colecao-de-jogos';
+const VERSAO_BANCO = 1;
+
+// Abre (ou cria) o banco IndexedDB e devolve a conexão.
+function abrirBanco() {
+  return new Promise((resolve, reject) => {
+    const pedido = indexedDB.open(NOME_BANCO, VERSAO_BANCO);
+
+    // Roda só quando o banco é criado ou a versão aumenta.
+    pedido.onupgradeneeded = () => {
+      const banco = pedido.result;
+      banco.createObjectStore('itens', { keyPath: 'id' });
+    };
+
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+}
+
+// Conta quantos itens existem no banco.
+function contarItens(banco) {
+  return new Promise((resolve, reject) => {
+    const transacao = banco.transaction('itens', 'readonly');
+    const store = transacao.objectStore('itens');
+    const pedido = store.count();
+
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+}
+
+// Lê todos os itens armazenados no banco.
+function lerTodosOsItens(banco) {
+  return new Promise((resolve, reject) => {
+    const transacao = banco.transaction('itens', 'readonly');
+    const store = transacao.objectStore('itens');
+    const pedido = store.getAll();
+
+    pedido.onsuccess = () => resolve(pedido.result);
+    pedido.onerror = () => reject(pedido.error);
+  });
+}
+
+// Salva vários itens de uma vez, numa única transação.
+function salvarItens(banco, itens) {
+  return new Promise((resolve, reject) => {
+    const transacao = banco.transaction('itens', 'readwrite');
+    const store = transacao.objectStore('itens');
+
+    for (const item of itens) {
+      store.put(item);
+    }
+
+    transacao.oncomplete = () => resolve();
+    transacao.onerror = () => reject(transacao.error);
+  });
+}
+
 // Busca a coleção no arquivo JSON.
 // Lança um erro se o arquivo não puder ser carregado.
 async function carregarJogos() {
@@ -108,11 +166,22 @@ function preencherPlataformas(itens) {
 // Ponto de entrada do app.
 async function iniciar() {
   const status = document.getElementById('status');
+
   try {
-    const dados = await carregarJogos();
-    todosOsItens = dados.itens;
+    const banco = await abrirBanco();
+
+    const quantidade = await contarItens(banco);
+
+    if (quantidade === 0) {
+      const dados = await carregarJogos();
+      await salvarItens(banco, dados.itens);
+    }
+
+    todosOsItens = await lerTodosOsItens(banco);
+
     preencherPlataformas(todosOsItens);
     mostrarJogos(todosOsItens);
+
     status.textContent = `${todosOsItens.length} itens na coleção.`;
 
     const campoBusca = document.getElementById('busca');
@@ -122,7 +191,7 @@ async function iniciar() {
     campoBusca.addEventListener('input', atualizarLista);
     filtroPlataforma.addEventListener('change', atualizarLista);
     filtroTipo.addEventListener('change', atualizarLista);
-  
+
   } catch (erro) {
     console.error(erro.message);
     status.textContent = `Erro: ${erro.message}`;
