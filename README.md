@@ -4,7 +4,7 @@ PWA para catalogar e pesquisar minha coleção de jogos físicos (PS4, PS3, PS2,
 
 🔗 **Acesse:** https://rosanabudant.github.io/colecao-de-jogos/
 
-> 🚧 Em desenvolvimento. Já funciona: lista da coleção, busca instantânea, filtros por plataforma e categoria, e visual adaptado para celular.
+> 🚧 Em desenvolvimento. Já funciona: lista da coleção, busca instantânea, filtros por plataforma e categoria, cadastro e edição, modo offline, instalação no celular e exportação de backup.
 
 ## O problema
 
@@ -32,8 +32,11 @@ Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na 
 ```
 colecao-de-jogos/
 ├── index.html
+├── manifest.webmanifest
+├── sw.js
 ├── css/
 │   └── style.css
+├── icons/              # ícones do app em vários tamanhos
 ├── js/
 │   └── app.js
 └── data/
@@ -83,10 +86,10 @@ Decisões tomadas até agora:
 - **Tratamento de erros:** falhas ao carregar os dados são capturadas e exibidas de forma controlada, sem quebrar a página.
 - **Isolamento dos dados:** os jogos cadastrados ficam no IndexedDB do navegador de cada usuário. Quem acessar o site vê apenas a semente pública (a lista de jogos, sem dados pessoais) e o que cadastrar fica só no próprio aparelho.
 - **Validação em camadas:** os campos do formulário são validados no HTML (`required`, `maxlength`) e novamente no JavaScript (`trim()`, verificação de campos vazios), já que a validação do HTML pode ser contornada.
-- **Disponibilidade:** como os dados ficam só no navegador, limpar os dados do site apaga os cadastros. Por isso o roteiro prevê exportação/backup.
+- **Disponibilidade e backup:** como os dados ficam só no navegador, limpar os dados do site apaga os cadastros. Por isso o app permite exportar a coleção inteira para um arquivo JSON, que pode ser guardado fora do aparelho.
 - **Ações destrutivas com confirmação:** apagar um jogo exige confirmação explícita, mostrando qual item será removido, para evitar exclusões acidentais.
 - **Service worker restrito a HTTPS:** o modo offline usa um service worker, que intercepta os pedidos do app. Por isso os navegadores só o permitem em HTTPS (garantido pelo GitHub Pages), evitando que um atacante na rede instale um service worker malicioso.
-- **Cache versionado:** os arquivos offline ficam num cache com versão (`colecao-v1`, `colecao-v2`…). Ao publicar uma versão nova, o cache antigo é apagado, evitando servir código desatualizado.
+- **Cache versionado:** os arquivos offline ficam num cache com versão (`colecao-v1`, `colecao-v2`…). Ao publicar uma versão nova, o cache antigo é apagado, evitando servir código desatualizado. O navegador só instala um service worker novo quando o `sw.js` muda, por isso a versão do cache é trocada a cada publicação.
 
 ## Licença
 
