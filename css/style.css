@@ -254,3 +254,8 @@ dialog h2 {
   font-size: 0.875rem;
   color: #6e6e73;
 }
+
+/* Deixa os botões quebrarem de linha quando não couberem */
+#dialogo-backup .acoes {
+  flex-wrap: wrap;
+}
