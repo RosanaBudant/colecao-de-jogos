@@ -15,8 +15,8 @@ Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na 
 - [x] 1. Estrutura do projeto e repositório
 - [x] 2. Dados da coleção em JSON (`data/jogos.json`)
 - [x] 3. Lista de jogos e busca instantânea (sem diferenciar maiúsculas e acentos, também por título em português)
-- [x] 4. Filtros por plataforma e categoria *(plataforma ✅, categoria em andamento)*
-- [ ] 5. Cadastro e edição de jogos (IndexedDB) *(cadastro ✅, edição em andamento)*
+- [x] 4. Filtros por plataforma e categoria
+- [x] 5. Cadastro, edição e exclusão de jogos (IndexedDB)
 - [ ] 6. PWA: funcionamento offline e instalação no celular
 - [ ] 7. Segurança e publicação
 
@@ -84,6 +84,7 @@ Decisões tomadas até agora:
 - **Isolamento dos dados:** os jogos cadastrados ficam no IndexedDB do navegador de cada usuário. Quem acessar o site vê apenas a semente pública (a lista de jogos, sem dados pessoais) e o que cadastrar fica só no próprio aparelho.
 - **Validação em camadas:** os campos do formulário são validados no HTML (`required`, `maxlength`) e novamente no JavaScript (`trim()`, verificação de campos vazios), já que a validação do HTML pode ser contornada.
 - **Disponibilidade:** como os dados ficam só no navegador, limpar os dados do site apaga os cadastros. Por isso o roteiro prevê exportação/backup.
+- **Ações destrutivas com confirmação:** apagar um jogo exige confirmação explícita, mostrando qual item será removido, para evitar exclusões acidentais.
 
 ## Licença
 
