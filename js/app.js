@@ -306,7 +306,10 @@ function abrirDialogo(jogo = null) {
   dialogo.showModal();
 }
 
-// Registra o Service Worker para permitir o funcionamento offline.
+// ===== PWA =====
+
+// Registra o service worker para permitir o funcionamento offline.
+// Se o navegador não suportar, o app funciona normalmente, só que sem offline.
 async function registrarServiceWorker() {
   if (!('serviceWorker' in navigator)) {
     return;
@@ -317,6 +320,42 @@ async function registrarServiceWorker() {
   } catch (erro) {
     console.error('Erro ao registrar Service Worker:', erro);
   }
+}
+
+// ===== Backup =====
+
+// Exporta a coleção para um arquivo JSON.
+function exportarColecao() {
+  const backup = {
+    versao: 1,
+    itens: todosOsItens,
+    exportadoEm: new Date().toISOString()
+  };
+
+  // Transforma o objeto em texto JSON.
+  const texto = JSON.stringify(backup, null, 2);
+
+  // Cria um arquivo temporário.
+  const arquivo = new Blob([texto], {
+    type: 'application/json'
+  });
+
+  // Cria um link invisível para baixar o arquivo.
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(arquivo);
+
+  link.href = url;
+
+  // Monta a data para o nome do arquivo.
+  const data = new Date().toISOString().slice(0, 10);
+
+  link.download = `colecao-jogos-${data}.json`;
+
+  // Inicia o download.
+  link.click();
+
+  // Libera o endereço temporário depois que o download começar.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 // ===== Inicialização =====
@@ -352,6 +391,10 @@ async function iniciar() {
     const botaoAdicionar = document.getElementById('botao-adicionar');
     const botaoCancelar = document.getElementById('botao-cancelar');
     const botaoApagar = document.getElementById('botao-apagar');
+    const botaoExportar = document.getElementById('botao-exportar');
+    const botaoBackup = document.getElementById('botao-backup');
+    const dialogoBackup = document.getElementById('dialogo-backup');
+    const botaoFecharBackup = document.getElementById('botao-fechar-backup');
     const formulario = document.getElementById('form-jogo');
     const menuPlataforma = document.getElementById('form-plataforma');
 
@@ -431,6 +474,22 @@ async function iniciar() {
         console.error(erro.message);
         status.textContent = `Erro ao apagar o jogo: ${erro.message}`;
       }
+    });
+
+    // Abre o diálogo de backup.
+    botaoBackup.addEventListener('click', () => {
+      dialogoBackup.showModal();
+    });
+
+    // Fecha o diálogo de backup.
+    botaoFecharBackup.addEventListener('click', () => {
+      dialogoBackup.close();
+    });
+    
+    // Exporta a coleção e fecha o diálogo de backup.
+    botaoExportar.addEventListener('click', () => {
+      exportarColecao();
+      dialogoBackup.close();
     });
 
     // Cadastra um jogo novo ou salva a edição.

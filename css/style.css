@@ -237,3 +237,10 @@ dialog h2 {
   border-color: #d4202a;
   color: #d4202a;
 }
+
+/* ===== Backup ===== */
+
+#dialogo-backup p {
+  font-size: 0.875rem;
+  color: #6e6e73;
+}

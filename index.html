@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 
 <body>
@@ -34,10 +34,20 @@
         <option value="extra">Extras</option>
       </select>
       <button type="button" id="botao-adicionar" class="botao-principal">+ Adicionar jogo</button>
+      <button type="button" id="botao-backup">Backup</button>
     </div>
     <p id="status">Carregando…</p>
     <ul id="lista-jogos"></ul>
   </main>
+
+  <dialog id="dialogo-backup">
+    <h2>Backup</h2>
+    <p>Os jogos ficam salvos só neste aparelho. Exporte de vez em quando para não perder nada.</p>
+    <div class="acoes">
+      <button type="button" id="botao-fechar-backup">Fechar</button>
+      <button type="button" id="botao-exportar" class="botao-principal">Exportar coleção</button>
+    </div>
+  </dialog>
 
   <dialog id="dialogo-jogo">
     <form id="form-jogo">
@@ -107,7 +117,7 @@
     </form>
   </dialog>
 
-  <script src="js/app.js?v=9"></script>
+  <script src="js/app.js?v=10"></script>
 </body>
 
 </html>
