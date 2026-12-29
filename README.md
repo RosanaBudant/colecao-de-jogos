@@ -16,7 +16,7 @@ Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na 
 - [x] 2. Dados da coleção em JSON (`data/jogos.json`)
 - [x] 3. Lista de jogos e busca instantânea (sem diferenciar maiúsculas e acentos, também por título em português)
 - [x] 4. Filtros por plataforma e categoria *(plataforma ✅, categoria em andamento)*
-- [ ] 5. Cadastro e edição de jogos (IndexedDB)
+- [ ] 5. Cadastro e edição de jogos (IndexedDB) *(cadastro ✅, edição em andamento)*
 - [ ] 6. PWA: funcionamento offline e instalação no celular
 - [ ] 7. Segurança e publicação
 
@@ -81,6 +81,9 @@ Decisões tomadas até agora:
 - **Sem backend:** o app é um site estático. Não há servidor, banco de dados nem credenciais expostas para serem atacadas.
 - **HTTPS:** a hospedagem no GitHub Pages força HTTPS, protegendo os dados em trânsito.
 - **Tratamento de erros:** falhas ao carregar os dados são capturadas e exibidas de forma controlada, sem quebrar a página.
+- **Isolamento dos dados:** os jogos cadastrados ficam no IndexedDB do navegador de cada usuário. Quem acessar o site vê apenas a semente pública (a lista de jogos, sem dados pessoais) e o que cadastrar fica só no próprio aparelho.
+- **Validação em camadas:** os campos do formulário são validados no HTML (`required`, `maxlength`) e novamente no JavaScript (`trim()`, verificação de campos vazios), já que a validação do HTML pode ser contornada.
+- **Disponibilidade:** como os dados ficam só no navegador, limpar os dados do site apaga os cadastros. Por isso o roteiro prevê exportação/backup.
 
 ## Licença
 

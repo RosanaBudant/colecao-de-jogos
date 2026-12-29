@@ -4,6 +4,12 @@
   box-sizing: border-box;
 }
 
+/* Garante que o atributo hidden sempre esconda o elemento,
+   mesmo quando outra regra define display: flex */
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -67,7 +73,8 @@ main {
     flex-direction: row;
     flex-wrap: wrap;
   }
-  .filtros input {
+  .filtros input,
+  .filtros .botao-principal {
     flex-basis: 100%;
   }
   .filtros select {
@@ -131,3 +138,88 @@ main {
 .plataforma[data-plataforma="GBA"] { background: #5a3d9a; }
 .plataforma[data-plataforma="GBC"] { background: #c4387a; }
 .plataforma[data-plataforma="GB"]  { background: #6b7d2a; }
+
+/* ===== Botões ===== */
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #c7c7cc;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #1d1d1f;
+  cursor: pointer;
+}
+
+.botao-principal {
+  border-color: transparent;
+  background: #0071e3;
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ===== Diálogo de cadastro ===== */
+
+dialog {
+  width: min(28rem, calc(100% - 2rem));
+  padding: 1.25rem;
+  border: none;
+  border-radius: 1rem;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+}
+
+/* O fundo escurecido atrás do diálogo */
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+dialog h2 {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+}
+
+#form-jogo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+#form-jogo label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+#form-jogo input[type="text"],
+#form-jogo select,
+#form-jogo textarea {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: normal;
+  border: 1px solid #c7c7cc;
+  border-radius: 0.5rem;
+}
+
+/* Checkbox ao lado do texto, não embaixo */
+#form-jogo label.checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: normal;
+}
+
+#form-jogo input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}

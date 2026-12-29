@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coleção de Jogos</title>
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=7">
 </head>
+
 <body>
   <header>
     <h1>🎮 Coleção de Jogos</h1>
@@ -24,11 +26,80 @@
         <option value="acessorio">Acessórios</option>
         <option value="extra">Extras</option>
       </select>
+      <button type="button" id="botao-adicionar" class="botao-principal">+ Adicionar jogo</button>
     </div>
     <p id="status">Carregando…</p>
     <ul id="lista-jogos"></ul>
   </main>
 
-  <script src="js/app.js?v=5"></script>
+  <dialog id="dialogo-jogo">
+    <form id="form-jogo">
+      <h2>Adicionar jogo</h2>
+
+      <label>
+        Título *
+        <input type="text" name="titulo" required maxlength="150" autocomplete="off">
+      </label>
+
+      <label>
+        Título alternativo
+        <input type="text" name="tituloAlternativo" maxlength="150" autocomplete="off">
+      </label>
+
+      <label>
+        Plataforma *
+        <select name="plataforma" id="form-plataforma" required>
+          <option value="">Escolha…</option>
+        </select>
+      </label>
+
+      <label id="campo-nova-plataforma" hidden>
+        Nova plataforma
+        <input type="text" name="novaPlataforma" maxlength="20" autocomplete="off">
+      </label>
+
+      <label>
+        Categoria
+        <select name="tipo">
+          <option value="jogo">Jogo</option>
+          <option value="filme">Filme</option>
+          <option value="acessorio">Acessório</option>
+          <option value="extra">Extra</option>
+        </select>
+      </label>
+
+      <label>
+        Autenticidade
+        <select name="autenticidade">
+          <option value="original">Original</option>
+          <option value="paralelo">Paralelo</option>
+          <option value="suspeito">Suspeito</option>
+        </select>
+      </label>
+
+      <label class="checkbox">
+        <input type="checkbox" name="temCaixa" checked>
+        Tem caixa
+      </label>
+
+      <label class="checkbox">
+        <input type="checkbox" name="testado" checked>
+        Já testado
+      </label>
+
+      <label>
+        Observações
+        <textarea name="obs" maxlength="300" rows="2"></textarea>
+      </label>
+
+      <div class="acoes">
+        <button type="button" id="botao-cancelar">Cancelar</button>
+        <button type="submit" class="botao-principal">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/app.js?v=7"></script>
 </body>
+
 </html>

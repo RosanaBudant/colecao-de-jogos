@@ -131,7 +131,7 @@ function buscar(texto, plataforma, tipo) {
   );
 }
 
-// Lê a busca e o filtro, mostra o resultado e atualiza o status.
+// Lê a busca e os filtros, mostra o resultado e atualiza o status.
 function atualizarLista() {
   const campoBusca = document.getElementById('busca');
   const filtroPlataforma = document.getElementById('filtro-plataforma');
@@ -149,18 +149,46 @@ function atualizarLista() {
   status.textContent = `${resultados.length} de ${todosOsItens.length} itens`;
 }
 
-// Preenche o menu com as plataformas da coleção, sem repetir.
+// Preenche os menus de plataforma (filtro e formulário), sem repetir.
 function preencherPlataformas(itens) {
-  const select = document.getElementById('filtro-plataforma');
+  const filtro = document.getElementById('filtro-plataforma');
+  const menuForm = document.getElementById('form-plataforma');
 
+  // Guarda a plataforma atualmente selecionada no filtro.
+  const plataformaSelecionada = filtro.value;
+
+  // Guarda a primeira opção de cada menu.
+  const primeiraDoFiltro = filtro.firstElementChild;
+  const primeiraDoForm = menuForm.firstElementChild;
+
+  // Limpa os menus, deixando só a primeira opção.
+  filtro.replaceChildren(primeiraDoFiltro);
+  menuForm.replaceChildren(primeiraDoForm);
+
+  // Monta a lista de plataformas sem repetir.
   const plataformas = new Set(itens.map(jogo => jogo.plataforma));
 
+  // Cria uma opção em cada menu.
   for (const plataforma of plataformas) {
-    const opcao = document.createElement('option');
-    opcao.value = plataforma;
-    opcao.textContent = plataforma;
-    select.appendChild(opcao);
+    const opcaoFiltro = document.createElement('option');
+    opcaoFiltro.value = plataforma;
+    opcaoFiltro.textContent = plataforma;
+    filtro.appendChild(opcaoFiltro);
+
+    const opcaoForm = document.createElement('option');
+    opcaoForm.value = plataforma;
+    opcaoForm.textContent = plataforma;
+    menuForm.appendChild(opcaoForm);
   }
+
+  // Adiciona a opção "Outra…" no final do menu do formulário.
+  const opcaoOutra = document.createElement('option');
+  opcaoOutra.value = '__outra__';
+  opcaoOutra.textContent = 'Outra…';
+  menuForm.appendChild(opcaoOutra);
+
+  // Restaura a plataforma selecionada no filtro.
+  filtro.value = plataformaSelecionada;
 }
 
 // Ponto de entrada do app.
@@ -187,10 +215,103 @@ async function iniciar() {
     const campoBusca = document.getElementById('busca');
     const filtroPlataforma = document.getElementById('filtro-plataforma');
     const filtroTipo = document.getElementById('filtro-tipo');
+    const dialogo = document.getElementById('dialogo-jogo');
+    const botaoAdicionar = document.getElementById('botao-adicionar');
+    const botaoCancelar = document.getElementById('botao-cancelar');
+    const formulario = document.getElementById('form-jogo');
 
+    const menuPlataforma = document.getElementById('form-plataforma');
+    const campoNovaPlataforma = document.getElementById('campo-nova-plataforma');
+    const inputNovaPlataforma = formulario.elements.novaPlataforma;
+
+    // Eventos dos filtros.
     campoBusca.addEventListener('input', atualizarLista);
     filtroPlataforma.addEventListener('change', atualizarLista);
     filtroTipo.addEventListener('change', atualizarLista);
+
+    // Mostra ou esconde o campo para cadastrar outra plataforma.
+    menuPlataforma.addEventListener('change', () => {
+      const outraSelecionada = menuPlataforma.value === '__outra__';
+
+      campoNovaPlataforma.hidden = !outraSelecionada;
+      inputNovaPlataforma.required = outraSelecionada;
+    });
+
+    // Abre o formulário.
+    botaoAdicionar.addEventListener('click', () => {
+      dialogo.showModal();
+    });
+
+    // Fecha o formulário.
+    botaoCancelar.addEventListener('click', () => {
+      dialogo.close();
+    });
+
+    // Cadastra um novo jogo.
+    formulario.addEventListener('submit', async (evento) => {
+      evento.preventDefault();
+
+      const titulo = formulario.elements.titulo.value.trim();
+      const tituloAlternativo =
+        formulario.elements.tituloAlternativo.value.trim() || null;
+
+      const plataforma = menuPlataforma.value === '__outra__'
+        ? inputNovaPlataforma.value.trim()
+        : menuPlataforma.value.trim();
+
+      const tipo = formulario.elements.tipo.value;
+      const autenticidade = formulario.elements.autenticidade.value;
+      const temCaixa = formulario.elements.temCaixa.checked;
+      const testado = formulario.elements.testado.checked;
+      const obs = formulario.elements.obs.value.trim() || null;
+
+      // Segunda camada de validação (o HTML pode ser contornado).
+      if (titulo === '' || plataforma === '') {
+        return;
+      }
+
+      const novoId = todosOsItens.reduce(
+        (maior, item) => Math.max(maior, item.id),
+        0
+      ) + 1;
+
+      const novo = {
+        id: novoId,
+        titulo: titulo,
+        tituloAlternativo: tituloAlternativo,
+        plataforma: plataforma,
+        tipo: tipo,
+        edicao: null,
+        temCaixa: temCaixa,
+        autenticidade: autenticidade,
+        testado: testado,
+        regiao: null,
+        obs: obs
+      };
+
+      try {
+        await salvarItens(banco, [novo]);
+
+        todosOsItens.push(novo);
+
+        // Atualiza os menus com a nova plataforma, se necessário.
+        preencherPlataformas(todosOsItens);
+
+        atualizarLista();
+
+        formulario.reset();
+
+        // O reset não dispara o evento change.
+        campoNovaPlataforma.hidden = true;
+        inputNovaPlataforma.required = false;
+
+        dialogo.close();
+
+      } catch (erro) {
+        console.error(erro.message);
+        status.textContent = `Erro ao salvar o jogo: ${erro.message}`;
+      }
+    });
 
   } catch (erro) {
     console.error(erro.message);
