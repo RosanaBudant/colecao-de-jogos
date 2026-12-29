@@ -306,10 +306,24 @@ function abrirDialogo(jogo = null) {
   dialogo.showModal();
 }
 
+// Registra o Service Worker para permitir o funcionamento offline.
+async function registrarServiceWorker() {
+  if (!('serviceWorker' in navigator)) {
+    return;
+  }
+
+  try {
+    await navigator.serviceWorker.register('sw.js');
+  } catch (erro) {
+    console.error('Erro ao registrar Service Worker:', erro);
+  }
+}
+
 // ===== Inicialização =====
 
 // Ponto de entrada do app: carrega os dados e liga os eventos.
 async function iniciar() {
+  registrarServiceWorker();
   const status = document.getElementById('status');
 
   try {
