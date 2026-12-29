@@ -67,6 +67,16 @@ main {
   border-color: transparent;
 }
 
+/* Adicionar e Backup lado a lado; o Adicionar ocupa o espaço que sobra */
+.botoes-topo {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.botoes-topo #botao-adicionar {
+  flex: 1;
+}
+
 /* Telas largas: os dois menus lado a lado */
 @media (min-width: 30rem) {
   .filtros {
@@ -74,7 +84,7 @@ main {
     flex-wrap: wrap;
   }
   .filtros input,
-  .filtros .botao-principal {
+  .filtros .botoes-topo {
     flex-basis: 100%;
   }
   .filtros select {
