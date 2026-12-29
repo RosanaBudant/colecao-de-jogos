@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coleção de Jogos</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 
 <body>
@@ -34,7 +34,7 @@
 
   <dialog id="dialogo-jogo">
     <form id="form-jogo">
-      <h2>Adicionar jogo</h2>
+      <h2 id="titulo-dialogo">Adicionar jogo</h2>
 
       <label>
         Título *
@@ -93,13 +93,14 @@
       </label>
 
       <div class="acoes">
+        <button type="button" id="botao-apagar" class="botao-perigo" hidden>Apagar</button>
         <button type="button" id="botao-cancelar">Cancelar</button>
         <button type="submit" class="botao-principal">Salvar</button>
       </div>
     </form>
   </dialog>
 
-  <script src="js/app.js?v=7"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 
 </html>

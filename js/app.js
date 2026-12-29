@@ -10,9 +10,12 @@
 'use strict';
 
 let todosOsItens = [];
+let idEmEdicao = null;   // null = cadastrando; um número = editando aquele id
 
 const NOME_BANCO = 'colecao-de-jogos';
 const VERSAO_BANCO = 1;
+
+// ===== Banco de dados (IndexedDB) =====
 
 // Abre (ou cria) o banco IndexedDB e devolve a conexão.
 function abrirBanco() {
@@ -55,6 +58,7 @@ function lerTodosOsItens(banco) {
 }
 
 // Salva vários itens de uma vez, numa única transação.
+// Usa put(): cria se o id não existe, substitui se já existe.
 function salvarItens(banco, itens) {
   return new Promise((resolve, reject) => {
     const transacao = banco.transaction('itens', 'readwrite');
@@ -69,7 +73,7 @@ function salvarItens(banco, itens) {
   });
 }
 
-// Busca a coleção no arquivo JSON.
+// Busca a coleção no arquivo JSON (a semente do banco).
 // Lança um erro se o arquivo não puder ser carregado.
 async function carregarJogos() {
   const resposta = await fetch('data/jogos.json');
@@ -82,6 +86,8 @@ async function carregarJogos() {
   return jogos;
 }
 
+// ===== Lista, busca e filtros =====
+
 // Mostra cada jogo como um item da lista na página.
 // Usa textContent (e não innerHTML) para evitar XSS.
 function mostrarJogos(itens) {
@@ -91,6 +97,7 @@ function mostrarJogos(itens) {
   for (const jogo of itens) {
     const li = document.createElement('li');
     li.classList.add('jogo');
+    li.dataset.id = jogo.id;
 
     const spanTitulo = document.createElement('span');
     spanTitulo.classList.add('titulo');
@@ -191,13 +198,111 @@ function preencherPlataformas(itens) {
   filtro.value = plataformaSelecionada;
 }
 
-// Ponto de entrada do app.
+// ===== Formulário de cadastro e edição =====
+
+// Esconde o campo "Nova plataforma" e tira a obrigatoriedade dele.
+function esconderNovaPlataforma() {
+  const campo = document.getElementById('campo-nova-plataforma');
+  const input = document.getElementById('form-jogo').elements.novaPlataforma;
+
+  campo.hidden = true;
+  input.required = false;
+}
+
+// Coloca os dados de um jogo nos campos do formulário.
+function preencherFormulario(jogo) {
+  const campos = document.getElementById('form-jogo').elements;
+
+  campos.titulo.value = jogo.titulo;
+  campos.tituloAlternativo.value = jogo.tituloAlternativo || '';
+  campos.plataforma.value = jogo.plataforma;
+  campos.tipo.value = jogo.tipo;
+  campos.autenticidade.value = jogo.autenticidade;
+  campos.temCaixa.checked = jogo.temCaixa;
+  campos.testado.checked = jogo.testado;
+  campos.obs.value = jogo.obs || '';
+}
+
+// Lê, limpa e valida os campos do formulário.
+// Devolve um objeto com os campos, ou null se estiver inválido.
+function lerFormulario() {
+  const campos = document.getElementById('form-jogo').elements;
+
+  const titulo = campos.titulo.value.trim();
+  const tituloAlternativo = campos.tituloAlternativo.value.trim() || null;
+
+  const plataforma = campos.plataforma.value === '__outra__'
+    ? campos.novaPlataforma.value.trim()
+    : campos.plataforma.value;
+
+  // Segunda camada de validação (o HTML pode ser contornado).
+  if (titulo === '' || plataforma === '') {
+    return null;
+  }
+
+  return {
+    titulo,
+    tituloAlternativo,
+    plataforma,
+    tipo: campos.tipo.value,
+    temCaixa: campos.temCaixa.checked,
+    autenticidade: campos.autenticidade.value,
+    testado: campos.testado.checked,
+    obs: campos.obs.value.trim() || null
+  };
+}
+
+// Monta o item que vai para o banco, no modo cadastro ou edição.
+function montarItem(camposDoForm) {
+  if (idEmEdicao === null) {
+    // Cadastro: id novo; campos que o formulário não tem começam como null.
+    const novoId = todosOsItens.reduce(
+      (maior, item) => Math.max(maior, item.id),
+      0
+    ) + 1;
+
+    return { id: novoId, edicao: null, regiao: null, ...camposDoForm };
+  }
+
+  // Edição: mantém tudo do jogo antigo e sobrescreve com o formulário.
+  const antigo = todosOsItens.find(item => item.id === idEmEdicao);
+  return { ...antigo, ...camposDoForm };
+}
+
+// Abre o diálogo: sem jogo = cadastro; com jogo = edição.
+function abrirDialogo(jogo = null) {
+  const dialogo = document.getElementById('dialogo-jogo');
+  const tituloDialogo = document.getElementById('titulo-dialogo');
+  const botaoApagar = document.getElementById('botao-apagar');
+  const formulario = document.getElementById('form-jogo');
+
+  formulario.reset();
+  esconderNovaPlataforma();
+
+  if (jogo === null) {
+    idEmEdicao = null;
+    tituloDialogo.textContent = 'Adicionar jogo';
+    botaoApagar.hidden = true;
+  } else {
+    idEmEdicao = jogo.id;
+    preencherFormulario(jogo);
+    tituloDialogo.textContent = 'Editar jogo';
+    botaoApagar.hidden = false;
+  }
+
+  dialogo.showModal();
+}
+
+// ===== Inicialização =====
+
+// Ponto de entrada do app: carrega os dados e liga os eventos.
 async function iniciar() {
   const status = document.getElementById('status');
 
   try {
     const banco = await abrirBanco();
 
+    // Na primeira vez, o banco está vazio: usa o JSON como semente.
     const quantidade = await contarItens(banco);
 
     if (quantidade === 0) {
@@ -215,14 +320,12 @@ async function iniciar() {
     const campoBusca = document.getElementById('busca');
     const filtroPlataforma = document.getElementById('filtro-plataforma');
     const filtroTipo = document.getElementById('filtro-tipo');
+    const lista = document.getElementById('lista-jogos');
     const dialogo = document.getElementById('dialogo-jogo');
     const botaoAdicionar = document.getElementById('botao-adicionar');
     const botaoCancelar = document.getElementById('botao-cancelar');
     const formulario = document.getElementById('form-jogo');
-
     const menuPlataforma = document.getElementById('form-plataforma');
-    const campoNovaPlataforma = document.getElementById('campo-nova-plataforma');
-    const inputNovaPlataforma = formulario.elements.novaPlataforma;
 
     // Eventos dos filtros.
     campoBusca.addEventListener('input', atualizarLista);
@@ -232,78 +335,66 @@ async function iniciar() {
     // Mostra ou esconde o campo para cadastrar outra plataforma.
     menuPlataforma.addEventListener('change', () => {
       const outraSelecionada = menuPlataforma.value === '__outra__';
+      const campo = document.getElementById('campo-nova-plataforma');
 
-      campoNovaPlataforma.hidden = !outraSelecionada;
-      inputNovaPlataforma.required = outraSelecionada;
+      campo.hidden = !outraSelecionada;
+      formulario.elements.novaPlataforma.required = outraSelecionada;
     });
 
-    // Abre o formulário.
+    // Abre o formulário no modo cadastro.
     botaoAdicionar.addEventListener('click', () => {
-      dialogo.showModal();
+      abrirDialogo();
     });
 
-    // Fecha o formulário.
+    // Abre o formulário no modo edição ao tocar num jogo da lista.
+    // Usa delegação de eventos: um único ouvinte na lista inteira.
+    lista.addEventListener('click', (evento) => {
+      const li = evento.target.closest('li[data-id]');
+
+      if (!li) {
+        return;
+      }
+
+      const id = Number(li.dataset.id);
+      const jogo = todosOsItens.find(item => item.id === id);
+
+      if (jogo) {
+        abrirDialogo(jogo);
+      }
+    });
+
+    // Fecha o formulário sem salvar.
     botaoCancelar.addEventListener('click', () => {
       dialogo.close();
     });
 
-    // Cadastra um novo jogo.
+    // Cadastra um jogo novo ou salva a edição.
     formulario.addEventListener('submit', async (evento) => {
       evento.preventDefault();
 
-      const titulo = formulario.elements.titulo.value.trim();
-      const tituloAlternativo =
-        formulario.elements.tituloAlternativo.value.trim() || null;
+      const camposDoForm = lerFormulario();
 
-      const plataforma = menuPlataforma.value === '__outra__'
-        ? inputNovaPlataforma.value.trim()
-        : menuPlataforma.value.trim();
-
-      const tipo = formulario.elements.tipo.value;
-      const autenticidade = formulario.elements.autenticidade.value;
-      const temCaixa = formulario.elements.temCaixa.checked;
-      const testado = formulario.elements.testado.checked;
-      const obs = formulario.elements.obs.value.trim() || null;
-
-      // Segunda camada de validação (o HTML pode ser contornado).
-      if (titulo === '' || plataforma === '') {
+      if (camposDoForm === null) {
         return;
       }
 
-      const novoId = todosOsItens.reduce(
-        (maior, item) => Math.max(maior, item.id),
-        0
-      ) + 1;
-
-      const novo = {
-        id: novoId,
-        titulo: titulo,
-        tituloAlternativo: tituloAlternativo,
-        plataforma: plataforma,
-        tipo: tipo,
-        edicao: null,
-        temCaixa: temCaixa,
-        autenticidade: autenticidade,
-        testado: testado,
-        regiao: null,
-        obs: obs
-      };
+      const novo = montarItem(camposDoForm);
 
       try {
         await salvarItens(banco, [novo]);
 
-        todosOsItens.push(novo);
+        // Atualiza a lista em memória: substitui se já existia, senão adiciona.
+        const indice = todosOsItens.findIndex(item => item.id === novo.id);
+
+        if (indice === -1) {
+          todosOsItens.push(novo);
+        } else {
+          todosOsItens[indice] = novo;
+        }
 
         // Atualiza os menus com a nova plataforma, se necessário.
         preencherPlataformas(todosOsItens);
-
         atualizarLista();
-
-        formulario.reset();
-
-        // O reset não dispara o evento change.
-        campoNovaPlataforma.hidden = true;
-        inputNovaPlataforma.required = false;
 
         dialogo.close();
 

@@ -223,3 +223,17 @@ dialog h2 {
   gap: 0.5rem;
   margin-top: 0.5rem;
 }
+
+/* ===== Edição ===== */
+
+/* Indica que o jogo pode ser tocado */
+.jogo {
+  cursor: pointer;
+}
+
+/* Botão de apagar: vermelho e encostado à esquerda */
+.botao-perigo {
+  margin-right: auto;
+  border-color: #d4202a;
+  color: #d4202a;
+}
