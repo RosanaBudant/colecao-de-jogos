@@ -45,8 +45,10 @@
   <dialog id="dialogo-backup">
     <h2>Backup</h2>
     <p>Os jogos ficam salvos só neste aparelho. Exporte de vez em quando para não perder nada.</p>
+    <input type="file" id="arquivo-importar" accept=".json,application/json" hidden>
     <div class="acoes">
       <button type="button" id="botao-fechar-backup">Fechar</button>
+      <button type="button" id="botao-importar">Importar coleção</button>
       <button type="button" id="botao-exportar" class="botao-principal">Exportar coleção</button>
     </div>
   </dialog>

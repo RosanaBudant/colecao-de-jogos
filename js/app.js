@@ -322,6 +322,29 @@ async function registrarServiceWorker() {
   }
 }
 
+// Solicita armazenamento persistente para proteger os dados do app.
+async function pedirArmazenamentoPersistente() {
+  if (!navigator.storage || !navigator.storage.persist) {
+    return;
+  }
+
+  try {
+    const jaPersistente = await navigator.storage.persisted();
+
+    if (jaPersistente) {
+      console.log('Armazenamento já é persistente.');
+      return;
+    }
+
+    const concedido = await navigator.storage.persist();
+
+    console.log('Armazenamento persistente:', concedido);
+
+  } catch (erro) {
+    console.error('Erro ao solicitar armazenamento persistente:', erro);
+  }
+}
+
 // ===== Backup =====
 
 // Exporta a coleção para um arquivo JSON.
@@ -356,6 +379,25 @@ function exportarColecao() {
 
   // Libera o endereço temporário depois que o download começar.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Lê um arquivo de backup e transforma em objeto.
+async function lerArquivoDeBackup(arquivo) {
+  // Verifica se o arquivo ultrapassa 5 MB.
+  if (arquivo.size > 5 * 1024 * 1024) {
+    throw new Error('O arquivo é muito grande. O limite é de 5 MB.');
+  }
+
+  // Lê o conteúdo do arquivo como texto.
+  const texto = await arquivo.text();
+
+  // Tenta transformar o texto em um objeto JSON.
+  try {
+    return JSON.parse(texto);
+  } catch (erro) {
+    console.error('Falha no JSON.parse:', erro);
+    throw new Error('O arquivo não é um JSON válido.');
+  }
 }
 
 // ===== Inicialização =====
@@ -395,6 +437,8 @@ async function iniciar() {
     const botaoBackup = document.getElementById('botao-backup');
     const dialogoBackup = document.getElementById('dialogo-backup');
     const botaoFecharBackup = document.getElementById('botao-fechar-backup');
+    const botaoImportar = document.getElementById('botao-importar');
+    const inputArquivo = document.getElementById('arquivo-importar');
     const formulario = document.getElementById('form-jogo');
     const menuPlataforma = document.getElementById('form-plataforma');
 
@@ -485,11 +529,37 @@ async function iniciar() {
     botaoFecharBackup.addEventListener('click', () => {
       dialogoBackup.close();
     });
-    
+
     // Exporta a coleção e fecha o diálogo de backup.
     botaoExportar.addEventListener('click', () => {
       exportarColecao();
       dialogoBackup.close();
+    });
+
+    // Abre o seletor de arquivos ao clicar em Importar.
+    botaoImportar.addEventListener('click', () => {
+      inputArquivo.click();
+    });
+
+    // Lê o arquivo de backup escolhido.
+    inputArquivo.addEventListener('change', async () => {
+      const arquivo = inputArquivo.files[0];
+
+      if (!arquivo) {
+        return;
+      }
+
+      try {
+        const dados = await lerArquivoDeBackup(arquivo);
+
+        console.log('Quantidade de itens no backup:', dados.itens.length);
+
+      } catch (erro) {
+        alert(erro.message);
+
+      } finally {
+        inputArquivo.value = '';
+      }
     });
 
     // Cadastra um jogo novo ou salva a edição.
@@ -506,6 +576,9 @@ async function iniciar() {
 
       try {
         await salvarItens(banco, [novo]);
+
+        // Pede para o navegador não apagar os dados por falta de espaço.
+        pedirArmazenamentoPersistente();
 
         // Atualiza a lista em memória: substitui se já existia, senão adiciona.
         const indice = todosOsItens.findIndex(item => item.id === novo.id);
