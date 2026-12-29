@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app para funcionar offline.
 
 // Troque a versão sempre que mudar algum arquivo do app (v1 → v2 → v3…).
-const VERSAO_CACHE = 'colecao-v2';
+const VERSAO_CACHE = 'colecao-v3';
 
 // Arquivos que o app precisa para funcionar sem internet.
 const ARQUIVOS = [
