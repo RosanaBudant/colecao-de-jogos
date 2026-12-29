@@ -73,6 +73,19 @@ function salvarItens(banco, itens) {
   });
 }
 
+// Apaga um item do banco pelo id.
+function apagarItem(banco, id) {
+  return new Promise((resolve, reject) => {
+    const transacao = banco.transaction('itens', 'readwrite');
+    const store = transacao.objectStore('itens');
+
+    store.delete(id);
+
+    transacao.oncomplete = () => resolve();
+    transacao.onerror = () => reject(transacao.error);
+  });
+}
+
 // Busca a coleção no arquivo JSON (a semente do banco).
 // Lança um erro se o arquivo não puder ser carregado.
 async function carregarJogos() {
@@ -324,6 +337,7 @@ async function iniciar() {
     const dialogo = document.getElementById('dialogo-jogo');
     const botaoAdicionar = document.getElementById('botao-adicionar');
     const botaoCancelar = document.getElementById('botao-cancelar');
+    const botaoApagar = document.getElementById('botao-apagar');
     const formulario = document.getElementById('form-jogo');
     const menuPlataforma = document.getElementById('form-plataforma');
 
@@ -366,6 +380,43 @@ async function iniciar() {
     // Fecha o formulário sem salvar.
     botaoCancelar.addEventListener('click', () => {
       dialogo.close();
+    });
+
+    // Apaga o jogo que está sendo editado.
+    botaoApagar.addEventListener('click', async () => {
+      const jogo = todosOsItens.find(
+        item => item.id === idEmEdicao
+      );
+
+      if (!jogo) {
+        return;
+      }
+
+      const confirmar = confirm(
+        `Deseja apagar "${jogo.titulo}" (${jogo.plataforma})?`
+      );
+
+      if (!confirmar) {
+        return;
+      }
+
+      try {
+        await apagarItem(banco, idEmEdicao);
+
+        todosOsItens = todosOsItens.filter(
+          item => item.id !== idEmEdicao
+        );
+
+        preencherPlataformas(todosOsItens);
+        atualizarLista();
+
+        idEmEdicao = null;
+
+        dialogo.close();
+      } catch (erro) {
+        console.error(erro.message);
+        status.textContent = `Erro ao apagar o jogo: ${erro.message}`;
+      }
     });
 
     // Cadastra um jogo novo ou salva a edição.
