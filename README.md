@@ -17,7 +17,7 @@ Com mais de 200 jogos em 11 plataformas, é difícil lembrar o que já tenho na 
 - [x] 3. Lista de jogos e busca instantânea (sem diferenciar maiúsculas e acentos, também por título em português)
 - [x] 4. Filtros por plataforma e categoria
 - [x] 5. Cadastro, edição e exclusão de jogos (IndexedDB)
-- [ ] 6. PWA: funcionamento offline e instalação no celular
+- [x] 6. PWA: funcionamento offline e instalação no celular
 - [ ] 7. Segurança e publicação
 
 ## Tecnologias
@@ -85,6 +85,8 @@ Decisões tomadas até agora:
 - **Validação em camadas:** os campos do formulário são validados no HTML (`required`, `maxlength`) e novamente no JavaScript (`trim()`, verificação de campos vazios), já que a validação do HTML pode ser contornada.
 - **Disponibilidade:** como os dados ficam só no navegador, limpar os dados do site apaga os cadastros. Por isso o roteiro prevê exportação/backup.
 - **Ações destrutivas com confirmação:** apagar um jogo exige confirmação explícita, mostrando qual item será removido, para evitar exclusões acidentais.
+- **Service worker restrito a HTTPS:** o modo offline usa um service worker, que intercepta os pedidos do app. Por isso os navegadores só o permitem em HTTPS (garantido pelo GitHub Pages), evitando que um atacante na rede instale um service worker malicioso.
+- **Cache versionado:** os arquivos offline ficam num cache com versão (`colecao-v1`, `colecao-v2`…). Ao publicar uma versão nova, o cache antigo é apagado, evitando servir código desatualizado.
 
 ## Licença
 
